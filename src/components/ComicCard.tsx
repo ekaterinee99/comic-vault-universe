@@ -12,7 +12,7 @@ interface ComicCardProps {
   averageRating?: number;
 }
 
-export default function ComicCard({ id, title, description, image_url, genre, averageRating }: ComicCardProps) {
+export default function ComicCard({ id, title, description, image_url, genre, category, averageRating }: ComicCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
