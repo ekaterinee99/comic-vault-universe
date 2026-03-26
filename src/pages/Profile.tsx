@@ -50,7 +50,7 @@ export default function Profile() {
   if (!loading && !user) return <Navigate to="/auth" />;
 
   return (
-    <div className="container py-10 max-w-3xl">
+    <div className="container py-10 max-w-4xl">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
