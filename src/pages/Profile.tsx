@@ -23,7 +23,7 @@ export default function Profile() {
   const { data: myRatings } = useQuery({
     queryKey: ["my-ratings", user?.id],
     queryFn: async () => {
-      const { data } = await supabase.from("ratings").select("*, comics(title)").eq("user_id", user!.id);
+      const { data } = await supabase.from("ratings").select("*, comics(title, category)").eq("user_id", user!.id);
       return data || [];
     },
     enabled: !!user,
