@@ -8,10 +8,11 @@ interface ComicCardProps {
   description?: string | null;
   image_url?: string | null;
   genre?: string | null;
+  category?: string | null;
   averageRating?: number;
 }
 
-export default function ComicCard({ id, title, description, image_url, genre, averageRating }: ComicCardProps) {
+export default function ComicCard({ id, title, description, image_url, genre, category, averageRating }: ComicCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -31,6 +32,11 @@ export default function ComicCard({ id, title, description, image_url, genre, av
             <div className="flex h-full items-center justify-center font-display text-3xl text-muted-foreground/30">
               {title[0]}
             </div>
+          )}
+          {category && category !== 'other' && (
+            <span className="absolute top-2 right-2 rounded-sm bg-primary/90 px-2 py-0.5 text-xs font-bold text-primary-foreground uppercase">
+              {category}
+            </span>
           )}
           {genre && (
             <span className="absolute top-2 left-2 rounded-sm bg-secondary/90 px-2 py-0.5 text-xs font-semibold text-secondary-foreground">

@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useComics } from "@/hooks/useComics";
 import { Navigate, Link } from "react-router-dom";
-import { User, Star, MessageCircle, FolderHeart } from "lucide-react";
+import { User, Star, MessageCircle, FolderHeart, Zap } from "lucide-react";
 import { motion } from "framer-motion";
+import ComicCard from "@/components/ComicCard";
 
 export default function Profile() {
   const { user, loading } = useAuth();
+  const { data: allComics } = useComics();
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -20,7 +23,7 @@ export default function Profile() {
   const { data: myRatings } = useQuery({
     queryKey: ["my-ratings", user?.id],
     queryFn: async () => {
-      const { data } = await supabase.from("ratings").select("*, comics(title)").eq("user_id", user!.id);
+      const { data } = await supabase.from("ratings").select("*, comics(title, category)").eq("user_id", user!.id);
       return data || [];
     },
     enabled: !!user,
@@ -47,7 +50,7 @@ export default function Profile() {
   if (!loading && !user) return <Navigate to="/auth" />;
 
   return (
-    <div className="container py-10 max-w-3xl">
+    <div className="container py-10 max-w-4xl">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
@@ -112,6 +115,35 @@ export default function Profile() {
             </div>
           </div>
         )}
+
+        {/* Personalized Recommendations */}
+        {(() => {
+          const ratedCategories = myRatings
+            ?.filter((r: any) => r.rating >= 4)
+            .map((r: any) => r.comics?.category)
+            .filter(Boolean) || [];
+          const uniqueCategories = [...new Set(ratedCategories)] as string[];
+          const ratedComicIds = new Set(myRatings?.map((r: any) => r.comic_id) || []);
+          const recommended = allComics
+            ?.filter((c) => !ratedComicIds.has(c.id))
+            .filter((c) => uniqueCategories.length === 0 || uniqueCategories.includes(c.category || ''))
+            .sort((a, b) => b.averageRating - a.averageRating)
+            .slice(0, 6) || [];
+          if (recommended.length === 0) return null;
+          return (
+            <div className="mt-10">
+              <div className="flex items-center gap-2 mb-4">
+                <Zap className="h-5 w-5 text-secondary" />
+                <h2 className="font-display text-2xl text-foreground">Recommended for You</h2>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {recommended.map((c) => (
+                  <ComicCard key={c.id} {...c} />
+                ))}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Collection link */}
         <div className="mt-8">

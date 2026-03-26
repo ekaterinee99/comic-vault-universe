@@ -46,6 +46,7 @@ export type Database = {
       comics: {
         Row: {
           author: string | null
+          category: string | null
           created_at: string
           description: string | null
           genre: string | null
@@ -55,6 +56,7 @@ export type Database = {
         }
         Insert: {
           author?: string | null
+          category?: string | null
           created_at?: string
           description?: string | null
           genre?: string | null
@@ -64,6 +66,7 @@ export type Database = {
         }
         Update: {
           author?: string | null
+          category?: string | null
           created_at?: string
           description?: string | null
           genre?: string | null
