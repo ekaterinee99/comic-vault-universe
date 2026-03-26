@@ -55,6 +55,7 @@ export default {
           cyan: "hsl(var(--comic-cyan))",
           pink: "hsl(var(--comic-pink))",
           green: "hsl(var(--comic-green))",
+          purple: "hsl(var(--comic-purple))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
