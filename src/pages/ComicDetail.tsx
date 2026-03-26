@@ -1,20 +1,20 @@
 import { useParams } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import StarRating from "@/components/StarRating";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
-import { useState } from "react";
 import { motion } from "framer-motion";
-import { FolderHeart, MessageCircle, Star } from "lucide-react";
+import { Star, FolderHeart, MessageCircle, Heart } from "lucide-react";
+import ComicRating from "@/components/comic-detail/ComicRating";
+import ComicComments from "@/components/comic-detail/ComicComments";
+import { useFavorite } from "@/hooks/useFavorites";
+import { Button } from "@/components/ui/button";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export default function ComicDetail() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [commentText, setCommentText] = useState("");
 
   const { data: comic } = useQuery({
     queryKey: ["comic", id],
@@ -35,15 +35,6 @@ export default function ComicDetail() {
     enabled: !!id,
   });
 
-  const { data: comments } = useQuery({
-    queryKey: ["comments", id],
-    queryFn: async () => {
-      const { data } = await supabase.from("comments").select("*, profiles(username)").eq("comic_id", id!).order("created_at", { ascending: false });
-      return data || [];
-    },
-    enabled: !!id,
-  });
-
   const { data: isInCollection } = useQuery({
     queryKey: ["collection-check", id, user?.id],
     queryFn: async () => {
@@ -54,50 +45,18 @@ export default function ComicDetail() {
     enabled: !!id && !!user,
   });
 
-  const myRating = ratings?.find((r) => r.user_id === user?.id)?.rating || 0;
+  const { isFavorite, toggle: toggleFavorite } = useFavorite(id || "");
+
   const avgRating = ratings && ratings.length > 0 ? ratings.reduce((s, r) => s + r.rating, 0) / ratings.length : 0;
-
-  const rateMutation = useMutation({
-    mutationFn: async (rating: number) => {
-      if (!user) throw new Error("Login required");
-      const { error } = await supabase.from("ratings").upsert(
-        { user_id: user.id, comic_id: id!, rating },
-        { onConflict: "user_id,comic_id" }
-      );
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ratings", id] });
-      queryClient.invalidateQueries({ queryKey: ["comics"] });
-      toast.success("Rating saved!");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
-  const commentMutation = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("Login required");
-      if (!commentText.trim()) throw new Error("Comment cannot be empty");
-      const { error } = await supabase.from("comments").insert({ user_id: user.id, comic_id: id!, comment: commentText.trim() });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["comments", id] });
-      setCommentText("");
-      toast.success("Comment added!");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
+  const myRating = ratings?.find((r) => r.user_id === user?.id)?.rating || 0;
 
   const collectionMutation = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Login required");
       if (isInCollection) {
-        const { error } = await supabase.from("collections").delete().eq("user_id", user.id).eq("comic_id", id!);
-        if (error) throw error;
+        await supabase.from("collections").delete().eq("user_id", user.id).eq("comic_id", id!);
       } else {
-        const { error } = await supabase.from("collections").insert({ user_id: user.id, comic_id: id! });
-        if (error) throw error;
+        await supabase.from("collections").insert({ user_id: user.id, comic_id: id! });
       }
     },
     onSuccess: () => {
@@ -111,100 +70,93 @@ export default function ComicDetail() {
   if (!comic) return <div className="container py-20 text-center text-muted-foreground">Loading...</div>;
 
   return (
-    <div className="container py-10">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid md:grid-cols-[300px_1fr] gap-8">
-        {/* Cover */}
-        <div className="aspect-[2/3] rounded-lg overflow-hidden bg-muted border border-border">
-          {comic.image_url ? (
-            <img src={comic.image_url} alt={comic.title} className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center font-display text-5xl text-muted-foreground/30">
-              {comic.title[0]}
-            </div>
-          )}
-        </div>
+    <div className="min-h-screen">
+      {/* Hero banner */}
+      <div className="relative h-64 md:h-80 overflow-hidden">
+        {comic.image_url && (
+          <img src={comic.image_url} alt="" className="h-full w-full object-cover opacity-20 blur-sm scale-110" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+      </div>
 
-        {/* Info */}
-        <div>
-          <h1 className="font-display text-4xl md:text-5xl text-foreground tracking-wide">{comic.title}</h1>
-          {comic.author && <p className="text-secondary text-sm mt-1">by {comic.author}</p>}
-          {comic.genre && (
-            <span className="inline-block mt-2 rounded-sm bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
-              {comic.genre}
-            </span>
-          )}
-          <p className="mt-4 text-foreground/80 leading-relaxed">{comic.description || "No description available."}</p>
-
-          {/* Average rating */}
-          <div className="mt-6 flex items-center gap-3">
-            <Star className="h-5 w-5 fill-primary text-primary" />
-            <span className="font-display text-2xl text-primary">{avgRating.toFixed(1)}</span>
-            <span className="text-sm text-muted-foreground">({ratings?.length || 0} ratings)</span>
-          </div>
-
-          {/* User rating */}
-          {user && (
-            <div className="mt-4">
-              <p className="text-sm text-muted-foreground mb-1">Your rating:</p>
-              <StarRating value={myRating} onChange={(r) => rateMutation.mutate(r)} />
-            </div>
-          )}
-
-          {/* Collection toggle */}
-          {user && (
-            <Button
-              onClick={() => collectionMutation.mutate()}
-              variant={isInCollection ? "default" : "outline"}
-              className={`mt-4 gap-2 ${isInCollection ? "bg-primary text-primary-foreground" : "border-primary text-primary hover:bg-primary/10"}`}
-            >
-              <FolderHeart className="h-4 w-4" />
-              {isInCollection ? "In Collection" : "Add to Collection"}
-            </Button>
-          )}
-
-          {/* Comments */}
-          <div className="mt-10">
-            <div className="flex items-center gap-2 mb-4">
-              <MessageCircle className="h-5 w-5 text-secondary" />
-              <h2 className="font-display text-2xl text-foreground">Comments</h2>
-            </div>
-
-            {user && (
-              <div className="mb-6 space-y-2">
-                <Textarea
-                  placeholder="Share your thoughts..."
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  className="bg-muted border-border text-foreground resize-none"
-                  rows={3}
-                />
-                <Button
-                  onClick={() => commentMutation.mutate()}
-                  disabled={commentMutation.isPending || !commentText.trim()}
-                  className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
-                >
-                  Post Comment
-                </Button>
+      <div className="container -mt-40 relative z-10 pb-16">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid md:grid-cols-[280px_1fr] gap-8">
+          {/* Cover */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="aspect-[2/3] rounded-xl overflow-hidden border-2 border-border neon-glow-primary"
+          >
+            {comic.image_url ? (
+              <img src={comic.image_url} alt={comic.title} className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full items-center justify-center bg-muted font-display text-6xl text-muted-foreground/20">
+                {comic.title[0]}
               </div>
             )}
+          </motion.div>
 
-            <div className="space-y-4">
-              {comments?.map((c: any) => (
-                <div key={c.id} className="rounded-md border border-border bg-muted/50 p-4">
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-sm font-semibold text-secondary">{c.profiles?.username || "User"}</span>
-                    <span className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</span>
-                  </div>
-                  <p className="text-sm text-foreground/80">{c.comment}</p>
-                </div>
-              ))}
-              {comments?.length === 0 && (
-                <p className="text-muted-foreground text-sm">No comments yet. Be the first!</p>
+          {/* Info */}
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {comic.category && comic.category !== 'other' && (
+                <span className="rounded-sm bg-primary/20 border border-primary/30 px-3 py-0.5 text-xs font-bold text-primary uppercase tracking-wider">
+                  {comic.category}
+                </span>
+              )}
+              {comic.genre && (
+                <span className="rounded-sm bg-secondary/20 border border-secondary/30 px-3 py-0.5 text-xs font-semibold text-secondary">
+                  {comic.genre}
+                </span>
               )}
             </div>
-          </div>
-        </div>
-      </motion.div>
+
+            <h1 className="font-display text-4xl md:text-5xl text-foreground tracking-wide text-glow">{comic.title}</h1>
+            {comic.author && <p className="text-secondary text-sm mt-2">by {comic.author}</p>}
+            <p className="mt-4 text-foreground/80 leading-relaxed max-w-2xl">{comic.description || "No description available."}</p>
+
+            {/* Stats row */}
+            <div className="mt-6 flex flex-wrap items-center gap-6">
+              <div className="flex items-center gap-2">
+                <Star className="h-5 w-5 fill-primary text-primary" />
+                <span className="font-display text-2xl text-primary">{avgRating.toFixed(1)}</span>
+                <span className="text-sm text-muted-foreground">({ratings?.length || 0})</span>
+              </div>
+
+              {user && (
+                <>
+                  <Button
+                    onClick={() => toggleFavorite()}
+                    variant="ghost"
+                    size="sm"
+                    className={`gap-2 ${isFavorite ? "text-accent" : "text-muted-foreground hover:text-accent"}`}
+                  >
+                    <Heart className={`h-4 w-4 ${isFavorite ? "fill-accent" : ""}`} />
+                    {isFavorite ? "Favorited" : "Favorite"}
+                  </Button>
+
+                  <Button
+                    onClick={() => collectionMutation.mutate()}
+                    variant="ghost"
+                    size="sm"
+                    className={`gap-2 ${isInCollection ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
+                  >
+                    <FolderHeart className={`h-4 w-4 ${isInCollection ? "fill-primary" : ""}`} />
+                    {isInCollection ? "In Collection" : "Add to Collection"}
+                  </Button>
+                </>
+              )}
+            </div>
+
+            {/* User rating */}
+            <ComicRating comicId={id!} myRating={myRating} />
+
+            {/* Comments */}
+            <ComicComments comicId={id!} />
+          </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }
