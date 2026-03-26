@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useComics } from "@/hooks/useComics";
 import { Navigate, Link } from "react-router-dom";
-import { User, Star, MessageCircle, FolderHeart } from "lucide-react";
+import { User, Star, MessageCircle, FolderHeart, Zap } from "lucide-react";
 import { motion } from "framer-motion";
+import ComicCard from "@/components/ComicCard";
 
 export default function Profile() {
   const { user, loading } = useAuth();
