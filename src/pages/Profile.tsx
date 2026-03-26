@@ -116,6 +116,35 @@ export default function Profile() {
           </div>
         )}
 
+        {/* Personalized Recommendations */}
+        {(() => {
+          const ratedCategories = myRatings
+            ?.filter((r: any) => r.rating >= 4)
+            .map((r: any) => r.comics?.category)
+            .filter(Boolean) || [];
+          const uniqueCategories = [...new Set(ratedCategories)] as string[];
+          const ratedComicIds = new Set(myRatings?.map((r: any) => r.comic_id) || []);
+          const recommended = allComics
+            ?.filter((c) => !ratedComicIds.has(c.id))
+            .filter((c) => uniqueCategories.length === 0 || uniqueCategories.includes(c.category || ''))
+            .sort((a, b) => b.averageRating - a.averageRating)
+            .slice(0, 6) || [];
+          if (recommended.length === 0) return null;
+          return (
+            <div className="mt-10">
+              <div className="flex items-center gap-2 mb-4">
+                <Zap className="h-5 w-5 text-secondary" />
+                <h2 className="font-display text-2xl text-foreground">Recommended for You</h2>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {recommended.map((c) => (
+                  <ComicCard key={c.id} {...c} />
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Collection link */}
         <div className="mt-8">
           <Link to="/collections" className="text-primary hover:underline font-medium text-sm">
