@@ -9,6 +9,7 @@ import ComicCard from "@/components/ComicCard";
 
 export default function Profile() {
   const { user, loading } = useAuth();
+  const { data: allComics } = useComics();
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
