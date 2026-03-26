@@ -1,0 +1,1 @@
+ALTER TABLE public.comics ADD COLUMN category text DEFAULT 'other';
