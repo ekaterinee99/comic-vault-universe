@@ -8,6 +8,7 @@ interface ComicCardProps {
   description?: string | null;
   image_url?: string | null;
   genre?: string | null;
+  category?: string | null;
   averageRating?: number;
 }
 

@@ -8,6 +8,7 @@ export interface ComicWithRating {
   image_url: string | null;
   genre: string | null;
   author: string | null;
+  category: string | null;
   averageRating: number;
 }
 
