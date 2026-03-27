@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import ComicCard from "@/components/ComicCard";
+import DailyComicPick from "@/components/DailyComicPick";
 import { useComics, useTopComics } from "@/hooks/useComics";
 import { Compass, Zap, TrendingUp, Sparkles } from "lucide-react";
 
