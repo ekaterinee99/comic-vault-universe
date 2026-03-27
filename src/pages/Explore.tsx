@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const CATEGORIES = [
   { value: "all", label: "All" },
   { value: "marvel", label: "Marvel" },
+  { value: "dc", label: "DC Comics" },
   { value: "manga", label: "Manga" },
   { value: "other", label: "Other" },
 ];

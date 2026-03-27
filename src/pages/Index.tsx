@@ -11,6 +11,7 @@ export default function Index() {
 
   const featured = comics?.slice(0, 4) || [];
   const marvelComics = comics?.filter(c => c.category === 'marvel').slice(0, 6) || [];
+  const dcComics = comics?.filter(c => c.category === 'dc').slice(0, 6) || [];
   const mangaComics = comics?.filter(c => c.category === 'manga').slice(0, 6) || [];
 
   return (

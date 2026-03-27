@@ -33,6 +33,12 @@ export default function ComicCard({ id, title, description, image_url, genre, ca
               alt={title}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+              onError={(e) => {
+                const target = e.currentTarget;
+                target.onerror = null;
+                target.src = '/placeholder.svg';
+                target.className = 'h-full w-full object-contain p-8 opacity-30';
+              }}
             />
           ) : (
             <div className="flex h-full items-center justify-center font-display text-4xl text-muted-foreground/20">
