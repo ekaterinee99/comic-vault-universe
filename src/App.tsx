@@ -10,6 +10,7 @@ import Explore from "./pages/Explore";
 import ComicDetail from "./pages/ComicDetail";
 import Collections from "./pages/Collections";
 import Profile from "./pages/Profile";
+import Quiz from "./pages/Quiz";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
             <Route path="/comic/:id" element={<ComicDetail />} />
             <Route path="/collections" element={<Collections />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/quiz" element={<Quiz />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
