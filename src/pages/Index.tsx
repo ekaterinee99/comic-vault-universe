@@ -117,6 +117,28 @@ export default function Index() {
         </>
       )}
 
+      {dcComics.length > 0 && (
+        <>
+          <div className="section-divider" />
+          <section className="container py-16">
+            <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex items-center justify-between mb-8">
+              <div className="flex items-center gap-3">
+                <Zap className="h-6 w-6 text-primary" />
+                <h2 className="font-display text-3xl text-foreground tracking-wide">DC Comics</h2>
+              </div>
+              <Link to="/explore" className="text-sm text-muted-foreground hover:text-primary transition-colors">View all →</Link>
+            </motion.div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
+              {dcComics.map((c, i) => (
+                <motion.div key={c.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}>
+                  <ComicCard {...c} />
+                </motion.div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
       {mangaComics.length > 0 && (
         <>
           <div className="section-divider" />
