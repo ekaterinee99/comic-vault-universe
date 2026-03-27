@@ -219,16 +219,23 @@ export default function Quiz() {
                 {recommended.map((c) => (
                   <div key={c.id} className="flex flex-col">
                     <ComicCard {...c} />
-                    {user && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => addToCollection(c.id)}
-                        className="mt-2 border-primary/50 text-primary hover:bg-primary/10"
-                      >
-                        + Add to Collection
-                      </Button>
-                    )}
+                    <div className="flex gap-2 mt-2">
+                      <Link to={`/comic/${c.id}`} className="flex-1">
+                        <Button size="sm" variant="outline" className="w-full gap-1 border-primary/50 text-primary hover:bg-primary/10">
+                          <Eye className="h-3.5 w-3.5" /> View Details
+                        </Button>
+                      </Link>
+                      {user && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => addToCollection(c.id)}
+                          className="flex-1 border-accent/50 text-accent hover:bg-accent/10"
+                        >
+                          + Collect
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
