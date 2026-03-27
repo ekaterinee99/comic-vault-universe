@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import ComicCard from "@/components/ComicCard";
@@ -6,7 +7,7 @@ import { useComics, ComicWithRating } from "@/hooks/useComics";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Target, ArrowRight, ArrowLeft, RotateCcw, Sparkles } from "lucide-react";
+import { Target, ArrowLeft, RotateCcw, Sparkles, Eye } from "lucide-react";
 
 interface Question {
   emoji: string;
