@@ -29,6 +29,7 @@ const App = () => (
             <Route path="/comic/:id" element={<ComicDetail />} />
             <Route path="/collections" element={<Collections />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/quiz" element={<Quiz />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

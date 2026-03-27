@@ -18,6 +18,7 @@ export default function Navbar() {
   const navLinks = [
     { to: "/", label: "Home", icon: BookOpen },
     { to: "/explore", label: "Explore", icon: Compass },
+    { to: "/quiz", label: "Quiz", icon: Target },
     ...(user
       ? [
           { to: "/collections", label: "Collections", icon: FolderHeart },

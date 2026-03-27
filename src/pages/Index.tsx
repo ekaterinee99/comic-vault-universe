@@ -59,6 +59,10 @@ export default function Index() {
         <div className="section-divider" />
       </section>
 
+      {/* Daily Comic Pick */}
+      <DailyComicPick />
+      <div className="section-divider" />
+
       {/* Featured */}
       {featured.length > 0 && (
         <section className="container py-16">
