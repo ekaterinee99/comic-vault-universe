@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Compass, FolderHeart, User, LogOut, Menu, X } from "lucide-react";
+import { BookOpen, Compass, FolderHeart, User, LogOut, Menu, X, Target } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
