@@ -38,8 +38,13 @@ export default function Profile() {
   const { data: myRatings } = useQuery({
     queryKey: ["my-ratings", user?.id],
     queryFn: async () => {
-      const { data } = await supabase.from("ratings").select("*, comics(title, category)").eq("user_id", user!.id);
-      return data || [];
+      const { data: ratingsData } = await supabase.from("ratings").select("*").eq("user_id", user!.id);
+      if (!ratingsData || ratingsData.length === 0) return [];
+      const comicIds = [...new Set(ratingsData.map((r) => r.comic_id))];
+      const { data: comics } = await supabase.from("comics").select("id, title, category").in("id", comicIds);
+      const comicMap: Record<string, { title: string; category: string | null }> = {};
+      comics?.forEach((c) => { comicMap[c.id] = { title: c.title, category: c.category }; });
+      return ratingsData.map((r) => ({ ...r, comic_title: comicMap[r.comic_id]?.title || "Comic", comic_category: comicMap[r.comic_id]?.category || null }));
     },
     enabled: !!user,
   });
@@ -47,8 +52,13 @@ export default function Profile() {
   const { data: myComments } = useQuery({
     queryKey: ["my-comments", user?.id],
     queryFn: async () => {
-      const { data } = await supabase.from("comments").select("*, comics(title)").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(10);
-      return data || [];
+      const { data: commentsData } = await supabase.from("comments").select("*").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(10);
+      if (!commentsData || commentsData.length === 0) return [];
+      const comicIds = [...new Set(commentsData.map((c) => c.comic_id))];
+      const { data: comics } = await supabase.from("comics").select("id, title").in("id", comicIds);
+      const comicMap: Record<string, string> = {};
+      comics?.forEach((c) => { comicMap[c.id] = c.title; });
+      return commentsData.map((c) => ({ ...c, comic_title: comicMap[c.comic_id] || "Comic" }));
     },
     enabled: !!user,
   });
