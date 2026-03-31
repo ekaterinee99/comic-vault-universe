@@ -77,7 +77,7 @@ export default function Profile() {
   const badges = getBadges(myRatings?.length || 0, myComments?.length || 0, collectionCount || 0, favorites?.length || 0);
 
   // Recommendations
-  const ratedCategories = myRatings?.filter((r: any) => r.rating >= 4).map((r: any) => r.comics?.category).filter(Boolean) || [];
+  const ratedCategories = myRatings?.filter((r: any) => r.rating >= 4).map((r: any) => r.comic_category).filter(Boolean) || [];
   const uniqueCategories = [...new Set(ratedCategories)] as string[];
   const ratedComicIds = new Set(myRatings?.map((r: any) => r.comic_id) || []);
   const recommended = allComics
