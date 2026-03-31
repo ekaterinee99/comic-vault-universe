@@ -146,7 +146,7 @@ export default function Profile() {
               {myRatings.map((r: any) => (
                 <div key={r.id} className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-4 py-2.5 hover:bg-muted/50 transition-colors">
                   <Link to={`/comic/${r.comic_id}`} className="text-sm text-foreground hover:text-primary transition-colors">
-                    {r.comics?.title || "Comic"}
+                    {r.comic_title || "Comic"}
                   </Link>
                   <div className="flex items-center gap-1 text-primary">
                     <Star className="h-3.5 w-3.5 fill-primary" />
