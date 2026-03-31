@@ -166,7 +166,7 @@ export default function Profile() {
               {myComments.map((c: any) => (
                 <div key={c.id} className="rounded-lg border border-border bg-muted/30 p-4 hover:bg-muted/50 transition-colors">
                   <Link to={`/comic/${c.comic_id}`} className="text-xs text-secondary hover:underline">
-                    {c.comics?.title || "Comic"}
+                    {c.comic_title || "Comic"}
                   </Link>
                   <p className="text-sm text-foreground/80 mt-1">{c.comment}</p>
                   <span className="text-xs text-muted-foreground mt-1 block">{new Date(c.created_at).toLocaleDateString()}</span>
