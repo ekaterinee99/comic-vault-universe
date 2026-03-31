@@ -20,12 +20,26 @@ export default function ComicComments({ comicId }: Props) {
   const { data: comments } = useQuery({
     queryKey: ["comments", comicId],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data: commentsData } = await supabase
         .from("comments")
-        .select("*, profiles(username)")
+        .select("*")
         .eq("comic_id", comicId)
         .order("created_at", { ascending: false });
-      return data || [];
+      if (!commentsData || commentsData.length === 0) return [];
+      
+      const userIds = [...new Set(commentsData.map((c) => c.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, username")
+        .in("user_id", userIds);
+      
+      const profileMap: Record<string, string> = {};
+      profiles?.forEach((p) => { profileMap[p.user_id] = p.username; });
+      
+      return commentsData.map((c) => ({
+        ...c,
+        username: profileMap[c.user_id] || "User",
+      }));
     },
   });
 
