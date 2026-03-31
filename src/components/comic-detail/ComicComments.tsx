@@ -99,7 +99,7 @@ export default function ComicComments({ comicId }: Props) {
             className="rounded-lg border border-border bg-muted/30 p-4"
           >
             <div className="flex justify-between items-center mb-1">
-              <span className="text-sm font-semibold text-secondary">{c.profiles?.username || "User"}</span>
+              <span className="text-sm font-semibold text-secondary">{c.username || "User"}</span>
               <span className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</span>
             </div>
             <p className="text-sm text-foreground/80">{c.comment}</p>
