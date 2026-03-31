@@ -18,39 +18,44 @@ export default function Index() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden gradient-hero">
-        {/* Animated orbs */}
-        <div className="absolute top-20 left-10 w-72 h-72 rounded-full bg-primary/5 blur-3xl animate-pulse" />
-        <div className="absolute bottom-10 right-20 w-96 h-96 rounded-full bg-accent/5 blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-        <div className="absolute top-40 right-40 w-64 h-64 rounded-full bg-secondary/5 blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
+      <section className="relative overflow-hidden min-h-[85vh] flex items-center">
+        {/* Comic halftone background */}
+        <div className="absolute inset-0 halftone-bg opacity-30" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-accent/10 to-secondary/15" />
+        {/* Bold color panels */}
+        <div className="absolute -top-20 -left-20 w-[500px] h-[500px] rounded-full bg-primary/8 blur-[100px]" />
+        <div className="absolute -bottom-32 -right-20 w-[600px] h-[600px] rounded-full bg-accent/10 blur-[120px]" />
+        <div className="absolute top-1/3 right-1/4 w-[400px] h-[400px] rounded-full bg-secondary/8 blur-[80px] animate-pulse" style={{ animationDuration: '4s' }} />
+        {/* Dark overlay for readability */}
+        <div className="absolute inset-0 bg-background/60" />
 
         <div className="container relative z-10 flex flex-col items-center justify-center py-32 text-center md:py-44">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, type: "spring" }}
+            initial={{ opacity: 0, scale: 0.5, rotate: -3 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 1, type: "spring", bounce: 0.4 }}
           >
-            <h1 className="font-display text-7xl tracking-wider text-primary md:text-9xl text-glow">
+            <h1 className="font-display text-8xl tracking-wider text-primary md:text-[10rem] text-glow leading-none drop-shadow-[0_0_60px_hsl(55_100%_50%/0.3)]">
               ComicVerse
             </h1>
           </motion.div>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-4 max-w-lg text-lg text-muted-foreground"
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="mt-6 max-w-xl text-xl text-muted-foreground font-body"
           >
             Discover, rate, and collect your favorite comics
           </motion.p>
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.5 }}
-            className="mt-8 flex gap-4"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.7, type: "spring" }}
+            className="mt-10 flex gap-4"
           >
             <Link to="/explore">
-              <Button size="lg" className="bg-primary text-primary-foreground font-semibold hover:bg-primary/90 gap-2 neon-glow-primary hover:scale-105 transition-transform">
-                <Compass className="h-5 w-5" /> Explore Comics
+              <Button size="lg" className="bg-primary text-primary-foreground font-display text-lg tracking-wide hover:bg-primary/90 gap-2 neon-glow-primary hover:scale-110 transition-all duration-300 px-8 py-6">
+                <Compass className="h-6 w-6" /> Explore Comics
               </Button>
             </Link>
           </motion.div>
