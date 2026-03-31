@@ -38,8 +38,13 @@ export default function Profile() {
   const { data: myRatings } = useQuery({
     queryKey: ["my-ratings", user?.id],
     queryFn: async () => {
-      const { data } = await supabase.from("ratings").select("*, comics(title, category)").eq("user_id", user!.id);
-      return data || [];
+      const { data: ratingsData } = await supabase.from("ratings").select("*").eq("user_id", user!.id);
+      if (!ratingsData || ratingsData.length === 0) return [];
+      const comicIds = [...new Set(ratingsData.map((r) => r.comic_id))];
+      const { data: comics } = await supabase.from("comics").select("id, title, category").in("id", comicIds);
+      const comicMap: Record<string, { title: string; category: string | null }> = {};
+      comics?.forEach((c) => { comicMap[c.id] = { title: c.title, category: c.category }; });
+      return ratingsData.map((r) => ({ ...r, comic_title: comicMap[r.comic_id]?.title || "Comic", comic_category: comicMap[r.comic_id]?.category || null }));
     },
     enabled: !!user,
   });
@@ -47,8 +52,13 @@ export default function Profile() {
   const { data: myComments } = useQuery({
     queryKey: ["my-comments", user?.id],
     queryFn: async () => {
-      const { data } = await supabase.from("comments").select("*, comics(title)").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(10);
-      return data || [];
+      const { data: commentsData } = await supabase.from("comments").select("*").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(10);
+      if (!commentsData || commentsData.length === 0) return [];
+      const comicIds = [...new Set(commentsData.map((c) => c.comic_id))];
+      const { data: comics } = await supabase.from("comics").select("id, title").in("id", comicIds);
+      const comicMap: Record<string, string> = {};
+      comics?.forEach((c) => { comicMap[c.id] = c.title; });
+      return commentsData.map((c) => ({ ...c, comic_title: comicMap[c.comic_id] || "Comic" }));
     },
     enabled: !!user,
   });
@@ -67,7 +77,7 @@ export default function Profile() {
   const badges = getBadges(myRatings?.length || 0, myComments?.length || 0, collectionCount || 0, favorites?.length || 0);
 
   // Recommendations
-  const ratedCategories = myRatings?.filter((r: any) => r.rating >= 4).map((r: any) => r.comics?.category).filter(Boolean) || [];
+  const ratedCategories = myRatings?.filter((r: any) => r.rating >= 4).map((r: any) => r.comic_category).filter(Boolean) || [];
   const uniqueCategories = [...new Set(ratedCategories)] as string[];
   const ratedComicIds = new Set(myRatings?.map((r: any) => r.comic_id) || []);
   const recommended = allComics
@@ -136,7 +146,7 @@ export default function Profile() {
               {myRatings.map((r: any) => (
                 <div key={r.id} className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-4 py-2.5 hover:bg-muted/50 transition-colors">
                   <Link to={`/comic/${r.comic_id}`} className="text-sm text-foreground hover:text-primary transition-colors">
-                    {r.comics?.title || "Comic"}
+                    {r.comic_title || "Comic"}
                   </Link>
                   <div className="flex items-center gap-1 text-primary">
                     <Star className="h-3.5 w-3.5 fill-primary" />
@@ -156,7 +166,7 @@ export default function Profile() {
               {myComments.map((c: any) => (
                 <div key={c.id} className="rounded-lg border border-border bg-muted/30 p-4 hover:bg-muted/50 transition-colors">
                   <Link to={`/comic/${c.comic_id}`} className="text-xs text-secondary hover:underline">
-                    {c.comics?.title || "Comic"}
+                    {c.comic_title || "Comic"}
                   </Link>
                   <p className="text-sm text-foreground/80 mt-1">{c.comment}</p>
                   <span className="text-xs text-muted-foreground mt-1 block">{new Date(c.created_at).toLocaleDateString()}</span>
